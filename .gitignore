@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+/wrangler.jsonc
+*.sqlite*
+*.db
+*.log
+*.pem
+*.key
+*.zip

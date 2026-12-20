@@ -1,0 +1,13 @@
+{
+  "name": "avara-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev --port 8788 --ip 127.0.0.1",
+    "test": "node --test",
+    "check": "node --check public/site.js && node --check functions/api/enquiry.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

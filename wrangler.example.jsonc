@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "avara-design-studio",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2025-09-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "avara-enquiries",
+      // This placeholder is for local development. Use your own D1 ID for deployment.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}
