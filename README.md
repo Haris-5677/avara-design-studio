@@ -55,6 +55,7 @@ HTML describes what appears. CSS describes how it looks. JavaScript handles acti
 | functions/api/enquiry.js | Runs on Cloudflare. Checks the submission, creates the enquiries table on first use, and inserts data into the private D1 database with parameterised SQL. There is no public list of messages. |
 | functions/sitemap.xml.js | Produces /sitemap.xml with all five URLs using the current domain. |
 | tests/site.test.js | Checks page links, assets, metadata, the sitemap, validation and duplicate protection using an in-memory SQLite database. |
+| .github/workflows/deploy.yml | Tells GitHub when to run the tests, publish the site to Cloudflare and check the public pages. |
 | package.json | Lists commands and the development dependency Wrangler. |
 | package-lock.json | Records exact dependency versions so npm ci installs the same tools. |
 | wrangler.example.jsonc | Template for your local Cloudflare configuration. Keep the real wrangler.jsonc file on your computer. |
@@ -64,19 +65,31 @@ HTML describes what appears. CSS describes how it looks. JavaScript handles acti
 
 The node_modules and .wrangler folders are generated locally. Do not share them or push them to GitHub.
 
-## Live site and future updates
+## Publish changes from GitHub
 
-[Open Avara](https://avara-design-studio.pages.dev/). The site uses Wrangler Direct Upload to the Cloudflare Pages project avara-design-studio. It stays online when your PC is off. Pushing a commit to GitHub saves the source. To update the live site, deploy separately.
+GitHub runs [Publish Avara](https://github.com/Haris-5677/avara-design-studio/actions/workflows/deploy.yml) when a commit reaches `main`. After the one-time setup below, GitHub checks the site, runs the tests and uses Wrangler to upload the `public` folder and Pages Functions to the existing Cloudflare Pages project. You can turn your computer off after pushing.
 
-Before deploying from a fresh clone, open Cloudflare’s D1 dashboard, select your database and copy its ID into `database_id` in your local `wrangler.jsonc`. Keep the binding named `DB`. For a separate copy of the site, use your own Pages project name and D1 database name in the configuration and your own project name in the deploy command.
+1. Edit a file on GitHub, select **Commit changes** and commit to `main`, or merge a reviewed pull request into `main`. If using VS Code, save your work, commit it and push to `main`. Saving locally alone keeps the change on your computer.
+2. Open **Actions → Publish Avara**. Select the newest run to see the checks and deployment. A failed test stops the upload. A failure during the final website check can happen after the upload, so check the live URL too.
+3. When the run turns green, open [Avara](https://avara-design-studio.pages.dev/) and refresh. If you replaced a cached image or font, use a new filename and update the HTML or CSS references.
 
-- wrangler.jsonc connects the public folder, the two Pages Functions and the avara-enquiries D1 database under the binding name DB. The database ID identifies the database, and administrative access requires Cloudflare sign-in. Keep credentials outside this folder.
-- Start Avara.cmd is a Windows shortcut to launch the local preview after npm ci. Keep its terminal open while testing locally.
-- Use the [Pages dashboard](https://dash.cloudflare.com/) for deployment history. This project uses direct uploads. You do not need to create another project or connect GitHub.
-- The public address appears in canonical and social links on each page and in robots.txt. Update these when changing domains.
-- The six concepts and AI-generated images illustrate possible designs. Use authorised examples of real commissions for completed work.
+To retry a deployment after fixing a setting, go to **Actions → Publish Avara → Run workflow**, select `main` and run it. To undo a website change, revert the change on `main` and push the new commit. The workflow checks the current branch head before uploading.
 
-To publish an update, edit the files, test locally, and open a terminal in the folder containing wrangler.jsonc. Run the following on Windows.
+### One-time deployment settings
+
+The Cloudflare Pages project uses [Direct Upload with continuous integration](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/). In GitHub, open **Settings → Environments → production**. Allow deployments only from the branch `main`. Under **Environment secrets** add these names. Keep the values out of the repository, chat and screenshots.
+
+| Secret name | Where the maintainer gets its value |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | In [Cloudflare API tokens](https://dash.cloudflare.com/?to=/:account/settings/api-tokens), create a custom token for the site's account with **Cloudflare Pages → Edit**. Copy its value directly into GitHub. |
+| `CLOUDFLARE_ACCOUNT_ID` | Copy the ID of the Cloudflare account that owns the Pages project. |
+| `CLOUDFLARE_D1_DATABASE_ID` | Open D1 → avara-enquiries in Cloudflare and copy the database ID. |
+
+GitHub creates `wrangler.jsonc` from the template on the temporary deployment machine. The Pages Function accesses the existing D1 database through the `DB` binding. The workflow does not export enquiries. Only give write access to trusted maintainers who may publish to production.
+
+### Manual fallback
+
+Use these commands only if you need to deploy from Windows without GitHub Actions. Before deploying from a fresh clone, put the correct D1 database ID in your local `wrangler.jsonc` and keep the binding named `DB`. Use the exact code on `main` so the next automated deployment keeps your changes.
 
 ~~~powershell
 npm.cmd test
@@ -114,6 +127,8 @@ Restrict dashboard access to staff handling enquiries, decide how long to keep t
 
 ## Common edits
 
+- Update the public address in the workflow, page metadata and robots.txt when changing domains.
+- The six concepts and AI-generated images illustrate possible designs. Use authorised examples of real commissions for completed work.
 - Update the header, footer and structured contact data on each page together. WhatsApp links use 918867540959 with no plus sign or spaces. The public address is haris.digitlyz@gmail.com.
 - To add a gallery entry, duplicate an article in projects.html. Give it a unique id and matching href, keep data-type equal to a filter label and replace the image and story. Update the page description and initial project count.
 - Each service has an id shared by services.html, the form options and the server’s allowed services. Keep these values consistent.

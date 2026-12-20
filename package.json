@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler pages dev --port 8788 --ip 127.0.0.1",
     "test": "node --test",
-    "check": "node --check public/site.js && node --check functions/api/enquiry.js"
+    "check": "node --check public/site.js && node --check functions/api/enquiry.js && node --check functions/sitemap.xml.js"
   },
   "devDependencies": {
     "wrangler": "^4.176.0"
